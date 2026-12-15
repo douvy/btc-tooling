@@ -36,7 +36,7 @@ function calculateDaysRemaining(blocksRemaining: number): number {
 
 /**
  * Formats the estimated date of the next halving
- * @param daysFromNow Days from today
+ * @param daysFromNow Days until today
  * @returns Formatted date string (e.g., "Mar. 31, 2028")
  */
 function formatHalvingDate(daysFromNow: number): string {
@@ -59,6 +59,36 @@ function formatHalvingDate(daysFromNow: number): string {
 function calculateCurrentReward(currentHeight: number): number {
   const epoch = Math.floor(currentHeight / 210000);
   return 50 / Math.pow(2, epoch);
+}
+
+// Shared fallback constants used by both this route and the client hook.
+// FALLBACK_CHAIN_HEIGHT is a rough approximation of the chain tip used ONLY
+// when the live blockchain.info fetch fails and there is no fresh cache;
+// the live fetch is always authoritative. Keeping the derived values
+// computed from the target block means the fallback can never go stale the
+// way a hardcoded blocksRemaining/progress/date triple does.
+const TARGET_BLOCK = 1050000;
+const HALVING_INTERVAL = 210000;
+const FALLBACK_CHAIN_HEIGHT = 980000; // rough approximation, Dec 2026
+
+/**
+ * Builds the fallback HalvingInfo object from the target block and a rough
+ * chain-height approximation, so the numbers stay internally consistent.
+ */
+export function buildFallbackHalvingInfo(): HalvingInfo {
+  const blocksRemaining = Math.max(TARGET_BLOCK - FALLBACK_CHAIN_HEIGHT, 0);
+  const daysRemaining = calculateDaysRemaining(blocksRemaining);
+  const blocksIntoCurrentEra = ((TARGET_BLOCK - blocksRemaining) % HALVING_INTERVAL + HALVING_INTERVAL) % HALVING_INTERVAL;
+  const progress = Math.round((blocksIntoCurrentEra / HALVING_INTERVAL) * 100);
+  return {
+    daysRemaining,
+    date: formatHalvingDate(daysRemaining),
+    blocksRemaining,
+    currentReward: 3.125, // post-2024 halving reward
+    nextReward: 1.5625,   // next halving reward
+    targetBlock: TARGET_BLOCK,
+    progress
+  };
 }
 
 /**
@@ -110,19 +140,10 @@ export async function GET(): Promise<NextResponse<HalvingInfo>> {
     };
     
     return NextResponse.json(halvingInfo);
-    
+ 
   } catch (error) {
     
     // Return fallback data instead of an error for better user experience
-    // Accurate as of April 2025, after the 2024 halving
-    return NextResponse.json({
-      daysRemaining: 1084,
-      date: 'Mar. 31, 2028',
-      blocksRemaining: 158881,
-      currentReward: 3.125, // Updated reward after 2024 halving
-      nextReward: 1.5625,   // Next halving reward
-      targetBlock: 1050000,
-      progress: 15
-    });
+    return NextResponse.json(buildFallbackHalvingInfo());
   }
 }
