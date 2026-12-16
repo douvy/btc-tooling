@@ -3,6 +3,19 @@ import { Tweet } from "@/types";
 export const featuredTweets: Tweet[] = [
   {
     id: "1",
+    username: "Flood",
+    handle: "ThinkingUSD",
+    profileImage: "flood.jpg",
+    text: "Almost nothing feels scarier than DCA'ing BTC here but alas I must continue my journey",
+    time: "10:02 PM · DEC 15, 2026",
+    link: "https://x.com/ThinkingUSD/status/2133034950949581310?s=20",
+    comments: 111,
+    retweets: 40,
+    likes: 1493,
+    views: 48169,
+  },
+  {
+    id: "2",
     username: "Ansem",
     handle: "blknoiz06",
     profileImage: "ansem.jpg",
@@ -16,7 +29,7 @@ export const featuredTweets: Tweet[] = [
     views: 175000,
   },
   {
-    id: "2",
+    id: "3",
     username: "",
     handle: "trading_axe",
     profileImage: "trading-axe.jpg",
@@ -29,7 +42,7 @@ export const featuredTweets: Tweet[] = [
     views: 37300,
   },
   {
-    id: "3",
+    id: "4",
     username: "DonAlt",
     handle: "DonAlt",
     profileImage: "donalt.jpg",
@@ -40,19 +53,5 @@ export const featuredTweets: Tweet[] = [
     retweets: 114,
     likes: 2100,
     views: 151400,
-  },
-  {
-    id: "4",
-    username: "@levelsio",
-    handle: "levelsio",
-    profileImage: "levelsio.jpg",
-    text: "Bitcoin has always been operating in 4 year cycles where it crashes at the end\n\n2014, 2018, 2022, 2026\n\nIt's actually great because every 4th year people really get super sad and give up on it (or well that's how it feels like)\n\nThere's also surely some sentiment pumping to push the price down so people can buy in cheap again\n\nThe next cycle up is 2027-2031\n\n(And it has something to with the halvening which happens every 4 years cutting the reward for miners in half)",
-    time: "9:16 PM · JUN 24, 2026",
-    image: "levelsio-post.jpg",
-    link: "https://x.com/levelsio/status/2069952884548993073?s=20",
-    comments: 64,
-    retweets: 200,
-    likes: 2500,
-    views: 1400000,
   },
 ];
