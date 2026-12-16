@@ -14,7 +14,6 @@ App router (`src/app/api/`):
 
 - `/api/market-stats` - market cap, volume, supply (CoinGecko, revalidates every 1m)
 - `/api/halving` - halving countdown data (revalidates every 1h)
-- `/api/substack` - latest Substack posts (revalidates every 1h)
 
 Pages router (`src/pages/api/`):
 
