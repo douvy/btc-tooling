@@ -20,10 +20,12 @@ interface PriceHistoryResult {
   timestamp: number;
   timeframes: Record<string, TimeframeChange>;
   dataPoints: number;
-  apiKeyUsed: string;
   fromExpiredCache?: boolean;
-  isFallback?: boolean;
-  error?: string;
+}
+
+interface PriceHistoryError {
+  success: false;
+  error: string;
 }
 
 interface CoinGeckoMarketChart {
@@ -44,7 +46,7 @@ const CACHE_TTL = 5 * 60 * 1000; // 5 minutes cache for historical data
 
 export default async function handler(
   req: NextApiRequest,
-  res: NextApiResponse<PriceHistoryResult>
+  res: NextApiResponse<PriceHistoryResult | PriceHistoryError>
 ) {
   // CRITICAL FOR PRODUCTION: Add CORS headers
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -143,13 +145,6 @@ export default async function handler(
       // Error fetching hourly data
     }
 
-    // If we couldn't get hourly data from API, use a reasonable fallback
-    if (!hourlyPrice) {
-      // Use a price that's slightly different from current (99.5% of current price)
-      // This provides a small but realistic hourly change
-      hourlyPrice = currentPrice * 0.995;
-    }
-
     // For "ALL" timeframe, use $100 as the starting price
     const bitcoinStartPrice = 100; // Historical starting price reference for ALL timeframe
 
@@ -188,28 +183,28 @@ export default async function handler(
           direction: 'up' // Bitcoin is always up from its starting price
         };
       }
-      // Special handling for timeframes with markets data available
-      else if (marketsData) {
+      else {
+        // Prefer the markets endpoint's change percentages when it has one for this timeframe
         let actualPercentChange: number | null = null;
+        if (marketsData) {
+          // Map our timeframe to the CoinGecko API field names
+          if (timeframe === '1H' && marketsData.price_change_percentage_1h_in_currency !== undefined) {
+            actualPercentChange = marketsData.price_change_percentage_1h_in_currency;
+          }
+          else if (timeframe === '1D' && marketsData.price_change_percentage_24h !== undefined) {
+            actualPercentChange = marketsData.price_change_percentage_24h;
+          }
+          else if (timeframe === '1W' && marketsData.price_change_percentage_7d_in_currency !== undefined) {
+            actualPercentChange = marketsData.price_change_percentage_7d_in_currency;
+          }
+          else if (timeframe === '1M' && marketsData.price_change_percentage_30d_in_currency !== undefined) {
+            actualPercentChange = marketsData.price_change_percentage_30d_in_currency;
+          }
+          else if (timeframe === '1Y' && marketsData.price_change_percentage_1y_in_currency !== undefined) {
+            actualPercentChange = marketsData.price_change_percentage_1y_in_currency;
+          }
+        }
 
-        // Map our timeframe to the CoinGecko API field names
-        if (timeframe === '1H' && marketsData.price_change_percentage_1h_in_currency !== undefined) {
-          actualPercentChange = marketsData.price_change_percentage_1h_in_currency;
-        }
-        else if (timeframe === '1D' && marketsData.price_change_percentage_24h !== undefined) {
-          actualPercentChange = marketsData.price_change_percentage_24h;
-        }
-        else if (timeframe === '1W' && marketsData.price_change_percentage_7d_in_currency !== undefined) {
-          actualPercentChange = marketsData.price_change_percentage_7d_in_currency;
-        }
-        else if (timeframe === '1M' && marketsData.price_change_percentage_30d_in_currency !== undefined) {
-          actualPercentChange = marketsData.price_change_percentage_30d_in_currency;
-        }
-        else if (timeframe === '1Y' && marketsData.price_change_percentage_1y_in_currency !== undefined) {
-          actualPercentChange = marketsData.price_change_percentage_1y_in_currency;
-        }
-
-        // If we have accurate percentage data for this timeframe, use it
         if (actualPercentChange !== null) {
           const direction: 'up' | 'down' = actualPercentChange >= 0 ? 'up' : 'down';
 
@@ -228,15 +223,15 @@ export default async function handler(
           // Also update the timeframes object with the accurate previous price
           // This helps the client-side calculations be consistent
           timeframes[timeframe] = impliedPrevious;
+        } else {
+          // Otherwise calculate from the chart data
+          changes[timeframe] = {
+            previous: previousPrice,
+            change: priceChange,
+            percentChange: percentChange,
+            direction: percentChange >= 0 ? 'up' : 'down'
+          };
         }
-      } else {
-        // For all other timeframes, use the standard calculation
-        changes[timeframe] = {
-          previous: previousPrice,
-          change: priceChange,
-          percentChange: percentChange,
-          direction: percentChange >= 0 ? 'up' : 'down'
-        };
       }
     }
 
@@ -246,8 +241,7 @@ export default async function handler(
       price: currentPrice,
       timestamp: currentTimestamp,
       timeframes: changes,
-      dataPoints: prices.length,
-      apiKeyUsed: apiKey ? apiKey.substring(0, 5) + '...' : 'none'
+      dataPoints: prices.length
     };
 
     // Cache the result
@@ -265,58 +259,11 @@ export default async function handler(
       });
     }
 
-    // Last resort fallback with default values
-    // This is better than returning an error that breaks the UI
-    const fallbackPrice = 106500;
-    const fallbackResult: PriceHistoryResult = {
-      success: true,
-      price: fallbackPrice,
-      timestamp: Date.now(),
-      timeframes: {
-        '1H': {
-          previous: fallbackPrice * 0.998,
-          change: fallbackPrice * 0.002,
-          percentChange: 0.2,
-          direction: 'up'
-        },
-        '1D': {
-          previous: fallbackPrice * 0.97,
-          change: fallbackPrice * 0.03,
-          percentChange: 3.0,
-          direction: 'up'
-        },
-        '1W': {
-          previous: fallbackPrice * 0.95,
-          change: fallbackPrice * 0.05,
-          percentChange: 5.0,
-          direction: 'up'
-        },
-        '1M': {
-          previous: fallbackPrice * 0.9,
-          change: fallbackPrice * 0.1,
-          percentChange: 10.0,
-          direction: 'up'
-        },
-        '1Y': {
-          previous: fallbackPrice * 0.6,
-          change: fallbackPrice * 0.4,
-          percentChange: 40.0,
-          direction: 'up'
-        },
-        'ALL': {
-          previous: 100,
-          change: fallbackPrice - 100,
-          percentChange: ((fallbackPrice - 100) / 100) * 100,
-          direction: 'up'
-        }
-      },
-      dataPoints: 0,
-      apiKeyUsed: 'none',
-      isFallback: true,
+    // No cache: report the failure. The client must not be handed an invented price.
+    res.status(503).json({
+      success: false,
       error: error instanceof Error ? error.message : String(error)
-    };
-
-    res.status(200).json(fallbackResult);
+    });
   }
 }
 

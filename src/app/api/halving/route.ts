@@ -65,7 +65,7 @@ function calculateCurrentReward(currentHeight: number): number {
  * API route handler that fetches blockchain data and calculates halving information
  * @returns HalvingInfo object with calculated values
  */
-export async function GET(): Promise<NextResponse<HalvingInfo>> {
+export async function GET(): Promise<NextResponse<HalvingInfo | { error: string }>> {
   try {
     // Fetch latest block data from blockchain.info API
     const response = await fetch('https://blockchain.info/latestblock', {
@@ -112,17 +112,8 @@ export async function GET(): Promise<NextResponse<HalvingInfo>> {
     return NextResponse.json(halvingInfo);
     
   } catch (error) {
-    
-    // Return fallback data instead of an error for better user experience
-    // Accurate as of April 2025, after the 2024 halving
-    return NextResponse.json({
-      daysRemaining: 1084,
-      date: 'Mar. 31, 2028',
-      blocksRemaining: 158881,
-      currentReward: 3.125, // Updated reward after 2024 halving
-      nextReward: 1.5625,   // Next halving reward
-      targetBlock: 1050000,
-      progress: 15
-    });
+    // Surface the failure so the client keeps its last good data and shows the error state
+    console.error('halving fetch failed:', error);
+    return NextResponse.json({ error: 'Failed to fetch halving data' }, { status: 503 });
   }
 }

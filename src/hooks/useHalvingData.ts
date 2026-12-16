@@ -1,24 +1,10 @@
 import { useState, useEffect, useCallback } from 'react';
 import { HalvingInfo } from '@/types';
 
-// Only log in development mode
-const isDev = process.env.NODE_ENV === 'development';
-
-// Default fallback data - updated for post-2024 halving
-const fallbackHalvingData: HalvingInfo = {
-  daysRemaining: 1084,
-  date: 'Mar. 31, 2028',
-  blocksRemaining: 158881,
-  currentReward: 3.125,   // Current reward after 2024 halving
-  nextReward: 1.5625,     // Next halving will be to 1.5625 BTC
-  targetBlock: 1050000,
-  progress: 15
-};
-
 /**
  * Hook to fetch Bitcoin halving countdown data
  * 
- * Attempts to fetch data from the API, with fallback to default data
+ * Fetches data from the API, falling back to the last cached response
  * Implements data caching to minimize API requests
  * Refreshes data every 6 hours
  * 
@@ -67,19 +53,16 @@ export function useHalvingData() {
           setError(err instanceof Error ? err : new Error(String(err)));
           setIsLoading(false);
 
-          // Try to use cached data from localStorage if available
+          // Fall back to the last real response if one is cached; otherwise
+          // leave the data empty so the component shows its error state.
           const cachedData = localStorage.getItem('halvingData');
           if (cachedData) {
             try {
               const { data } = JSON.parse(cachedData);
               setHalvingData(data);
-            } catch (parseErr) {
-              // Cache parse failed, use fallback
-              setHalvingData(fallbackHalvingData);
+            } catch {
+              // Unreadable cache - nothing to show
             }
-          } else {
-            // No cache, use fallback
-            setHalvingData(fallbackHalvingData);
           }
         }
       }

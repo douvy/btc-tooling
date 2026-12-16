@@ -16,19 +16,20 @@ interface RateLimitInfo {
 }
 
 interface PriceCheckResult {
-  success: boolean;
+  success: true;
   price: number;
   change24h: number;
   timestamp: number;
   status?: number;
-  apiKeyUsed?: string;
   cacheExpires?: string;
   rateLimit?: RateLimitInfo;
   hasRateLimitHeaders?: boolean;
-  fromFallback?: boolean;
   fromExpiredCache?: boolean;
-  reason?: string;
-  error?: string;
+}
+
+interface PriceCheckError {
+  success: false;
+  error: string;
 }
 
 interface CoinGeckoSimplePrice {
@@ -44,7 +45,7 @@ const CACHE_TTL = 5 * 60 * 1000; // 5 minutes
 
 export default async function handler(
   req: NextApiRequest,
-  res: NextApiResponse<PriceCheckResult>
+  res: NextApiResponse<PriceCheckResult | PriceCheckError>
 ) {
   // Set proper cache headers to improve performance
   res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=300');
@@ -56,19 +57,8 @@ export default async function handler(
       return res.status(200).json(cachedData);
     }
 
-    // Get API key
+    // Get API key (optional - public endpoints work with stricter rate limits)
     const apiKey = process.env.COINGECKO_API_KEY;
-    if (!apiKey) {
-      // Return fallback data instead of error
-      return res.status(200).json({
-        success: true,
-        price: 75000,
-        change24h: 2.5,
-        timestamp: Date.now(),
-        fromFallback: true,
-        reason: 'No API key configured'
-      });
-    }
 
     // Use simple price endpoint (minimal data, minimal credits)
     const url = 'https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd&include_24h_change=true';
@@ -80,9 +70,7 @@ export default async function handler(
 
     try {
       const response = await fetch(url, {
-        headers: {
-          'x-cg-demo-api-key': apiKey
-        },
+        headers: apiKey ? { 'x-cg-demo-api-key': apiKey } : {},
         signal: controller.signal
       });
 
@@ -113,7 +101,6 @@ export default async function handler(
         price: data.bitcoin.usd,
         change24h: data.bitcoin.usd_24h_change || 0,
         timestamp: Date.now(),
-        apiKeyUsed: apiKey.substring(0, 5) + '...',
         cacheExpires: new Date(Date.now() + CACHE_TTL).toISOString(),
         rateLimit,
         hasRateLimitHeaders: !!(rateLimit.limit || rateLimit.remaining)
@@ -138,13 +125,9 @@ export default async function handler(
       });
     }
 
-    // Last resort fallback - return valid data with success=true to prevent client errors
-    return res.status(200).json({
-      success: true,
-      price: 75000,
-      change24h: 2.5,
-      timestamp: Date.now(),
-      fromFallback: true,
+    // No cache: report the failure. The client must not be handed an invented price.
+    return res.status(503).json({
+      success: false,
       error: error instanceof Error ? error.message : String(error)
     });
   }

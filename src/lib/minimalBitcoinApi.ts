@@ -108,107 +108,61 @@ export async function getBitcoinPrice(timeframe: TimeFrame): Promise<BitcoinPric
   }
   
   // STEP 3: If no valid cache, fetch fresh historical data
-  
   try {
-    // Use our historical price API that provides real data for all timeframes
-    const url = '/api/price-history';
-    
     // Add a timeout to prevent hanging if the API is slow
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 5000); // 5 second timeout
-    
-    const response = await fetch(url, {
+
+    const response = await fetch('/api/price-history', {
       signal: controller.signal,
       cache: 'no-store' // Ensure we always get fresh data
     });
-    
+
     clearTimeout(timeoutId);
-    
-    // Try to parse the response even if status is not OK
-    let result;
-    try {
-      result = await response.json();
-    } catch (error) {
-      throw new Error(`Failed to parse API response: ${error instanceof Error ? error.message : String(error)}`, { cause: error });
+
+    const result = await response.json();
+
+    // Error responses carry success: false and no price
+    if (!result || !result.success || !result.price || !result.timeframes) {
+      throw new Error('Invalid historical data');
     }
-    
-    // Check for non-OK response
-    
-    // Validate the response structure
-    if (!result || !result.price || !result.timeframes) {
-      
-      // Try using the fallback API directly instead of throwing
-      const fallbackUrl = '/api/price-check';
-      const fallbackResponse = await fetch(fallbackUrl);
-      const fallbackData = await fallbackResponse.json();
-      
-      if (fallbackData && fallbackData.price) {
-        return {
-          price: fallbackData.price,
-          change: Math.abs(fallbackData.price * (fallbackData.change24h || 0) / 100),
-          changePercent: Math.abs(fallbackData.change24h || 0),
-          direction: (fallbackData.change24h || 0) >= 0 ? 'up' : 'down',
-          timeframe
-        };
-      }
-      
-      // If fallback also failed, then throw
-      throw new Error('Invalid historical data structure and fallback failed');
-    }
-    
+
     // Save to cache for future use
     saveToCache(result);
-    
+
     // If we have real-time price, use it with historical change data
     if (realtimePrice) {
       return extractHistoricalTimeframeDataWithRealtime(result, timeframe, realtimePrice);
     }
-    
+
     // Otherwise just use historical data
     return extractHistoricalTimeframeData(result, timeframe);
   } catch (error) {
-    
-    // Fall back to the simple price endpoint if historical fails
+    // STEP 4: Historical data failed - fall back to the simple price endpoint.
+    // It only knows the 24h change, so other timeframes report no change.
+    let simple: { success?: boolean; price?: number; change24h?: number } | null = null;
     try {
-      const url = '/api/price-check';
-      const response = await fetch(url);
-      if (!response.ok) {
-        // Attach the original historical-fetch failure as cause for debugging
-        throw new Error(`Fallback API error: ${response.status}`, { cause: error });
-      }
-      
-      const result = await response.json();
-      
-      // Return at least the current price and 24h change
-      if (timeframe === '1D') {
-        return {
-          price: result.price,
-          change: Math.abs(result.price * (result.change24h / 100)),
-          changePercent: Math.abs(result.change24h),
-          direction: result.change24h >= 0 ? 'up' : 'down',
-          timeframe
-        };
-      } else {
-        // For other timeframes, we don't have the data
-        return {
-          price: result.price,
-          change: 0, // We don't know
-          changePercent: 0, // We don't know
-          direction: 'up', // Default
-          timeframe
-        };
-      }
-    } catch (fallbackError) {
-      
-      // Last resort - return empty data and let the UI handle it
-      return {
-        price: 0,
-        change: 0,
-        changePercent: 0,
-        direction: 'up',
-        timeframe
-      };
+      const response = await fetch('/api/price-check');
+      simple = await response.json();
+    } catch {
+      // Handled below
     }
+    if (!simple?.success || !simple.price) simple = null;
+
+    const price = realtimePrice ?? simple?.price;
+    if (!price) {
+      // Every source failed. Throw so the UI shows its error state instead of a made-up price.
+      throw new Error('All Bitcoin price sources failed', { cause: error });
+    }
+
+    const change24h = timeframe === '1D' ? (simple?.change24h ?? 0) : 0;
+    return {
+      price,
+      change: Math.abs(price * (change24h / 100)),
+      changePercent: Math.abs(change24h),
+      direction: change24h >= 0 ? 'up' : 'down',
+      timeframe
+    };
   }
 }
 

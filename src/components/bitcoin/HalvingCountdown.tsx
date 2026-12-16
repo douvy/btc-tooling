@@ -24,6 +24,20 @@ export default function HalvingCountdown({
   const halvingInfo = propHalvingInfo || contextHalvingData;
   const error = propError || contextError;
 
+  // Fetch failed and there is no cached data to show
+  if (!halvingInfo && error) {
+    return (
+      <section className="rounded-sm overflow-hidden" aria-labelledby="halving-title">
+        <h2 id="halving-title" className="text-xl font-semibold mt-6 sm:mt-4 mb-6">
+          Halving Countdown
+        </h2>
+        <div className="rounded-lg bg-error-ghost px-3 py-2 text-xs text-error-light font-proxima-nova">
+          Halving data unavailable
+        </div>
+      </section>
+    );
+  }
+
   // Guard against missing data
   if (!halvingInfo) {
     return (
