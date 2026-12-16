@@ -31,6 +31,6 @@ Only the **default fallback strings** in `BTCAnalysis.tsx` (the `||` fallbacks).
 
 ## Verify and ship
 
-1. `pnpm lint && pnpm exec tsc --noEmit && pnpm build`
+1. `pnpm lint && pnpm exec tsc --noEmit`. Do not run `pnpm build` locally: it rewrites `.next` and breaks a running `pnpm dev`. CI runs the build on push.
 2. Show the user the new Assessment and Strategic Outlook initial for a quick read.
 3. On approval, commit **only this file** with message `content: update BTC analysis` (mitchellh style, NO Co-Authored-By trailer) and push.

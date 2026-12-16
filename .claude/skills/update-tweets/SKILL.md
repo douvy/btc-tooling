@@ -27,5 +27,5 @@ Avatar and post images: the user drops them into `public/images/` themselves (e.
 ## Verify and ship
 
 1. Confirm all referenced image files exist in `public/images/`.
-2. `pnpm lint && pnpm exec tsc --noEmit && pnpm build`
+2. `pnpm lint && pnpm exec tsc --noEmit`. Do not run `pnpm build` locally: it rewrites `.next` and breaks a running `pnpm dev`. CI runs the build on push.
 3. Commit `tweetData.ts` plus any new images in `public/images/` with message `content: update BTC X Insights` (mitchellh style, NO Co-Authored-By trailer) and push.
