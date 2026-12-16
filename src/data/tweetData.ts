@@ -3,6 +3,20 @@ import { Tweet } from "@/types";
 export const featuredTweets: Tweet[] = [
   {
     id: "1",
+    username: "Michael Saylor",
+    handle: "saylor",
+    profileImage: "saylor.jpg",
+    text: "Bitcoin is on sale.",
+    time: "8:13 AM · DEC 15, 2026",
+    image: "saylor-post.jpg",
+    link: "https://x.com/saylor/status/2132826476613419419?s=20",
+    comments: 1001,
+    retweets: 905,
+    likes: 9736,
+    views: 574211,
+  },
+  {
+    id: "2",
     username: "Flood",
     handle: "ThinkingUSD",
     profileImage: "flood.jpg",
@@ -15,7 +29,7 @@ export const featuredTweets: Tweet[] = [
     views: 48169,
   },
   {
-    id: "2",
+    id: "3",
     username: "Ansem",
     handle: "blknoiz06",
     profileImage: "ansem.jpg",
@@ -29,7 +43,7 @@ export const featuredTweets: Tweet[] = [
     views: 175000,
   },
   {
-    id: "3",
+    id: "4",
     username: "",
     handle: "trading_axe",
     profileImage: "trading-axe.jpg",
@@ -40,18 +54,5 @@ export const featuredTweets: Tweet[] = [
     retweets: 22,
     likes: 457,
     views: 37300,
-  },
-  {
-    id: "4",
-    username: "DonAlt",
-    handle: "DonAlt",
-    profileImage: "donalt.jpg",
-    text: "BTC staying sideways as Saylor authorizes Bitcoin sales\n\nTells you all you need to know about how retarded their strategy has been, them selling is starting to turn into good news not bad news\n\nNo one wants to deal with their retardation anymore and wants them smaller not bigger",
-    time: "6:16 PM · JUN 29, 2026",
-    link: "https://x.com/DonAlt/status/2071719435841523721?s=20",
-    comments: 101,
-    retweets: 114,
-    likes: 2100,
-    views: 151400,
   },
 ];
