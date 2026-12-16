@@ -3,6 +3,19 @@ import { Tweet } from "@/types";
 export const featuredTweets: Tweet[] = [
   {
     id: "1",
+    username: "Pigeon",
+    handle: "level941",
+    profileImage: "pigeon.jpg",
+    text: "Bitcoin retesting 2018 ATH would be max pain. 33k-38k would be deep value.",
+    time: "8:09 PM · DEC 15, 2026",
+    link: "https://x.com/level941/status/2133006519205839216?s=20",
+    comments: 21,
+    retweets: 16,
+    likes: 289,
+    views: 17806,
+  },
+  {
+    id: "2",
     username: "Michael Saylor",
     handle: "saylor",
     profileImage: "saylor.jpg",
@@ -16,7 +29,7 @@ export const featuredTweets: Tweet[] = [
     views: 574211,
   },
   {
-    id: "2",
+    id: "3",
     username: "Flood",
     handle: "ThinkingUSD",
     profileImage: "flood.jpg",
@@ -29,7 +42,7 @@ export const featuredTweets: Tweet[] = [
     views: 48169,
   },
   {
-    id: "3",
+    id: "4",
     username: "Ansem",
     handle: "blknoiz06",
     profileImage: "ansem.jpg",
@@ -41,18 +54,5 @@ export const featuredTweets: Tweet[] = [
     retweets: 478,
     likes: 2900,
     views: 175000,
-  },
-  {
-    id: "4",
-    username: "",
-    handle: "trading_axe",
-    profileImage: "trading-axe.jpg",
-    text: "Second best trader I know told me that crypto is close to a bottom, if not already there. \n\nSaylor \"FUD\" is largely exaggerated [which I disagree with, but time will tell].\n\nBTC quantum hack \"FUD\" is also irrelevant, banks are at much bigger risks etc.\n\nThe only true \"downside\" from here is Dems winning midterm elections, which is massively overlooked atm.\n\nDems gaining control of the legislature [which holds the power to enact law] is clearly not the best thing for crypto given how much scamming Trump + co have done.\n\nBut all in all,\n\nYou should be AT LEAST buying Bitcoin as a serious player of this very unserious industry.\n\nH O P I U M.\n\n~ Dr. Axius.",
-    time: "3:30 PM · JUL 4, 2026",
-    link: "https://x.com/trading_axe/status/2073489601910722798?s=20",
-    comments: 39,
-    retweets: 22,
-    likes: 457,
-    views: 37300,
   },
 ];
