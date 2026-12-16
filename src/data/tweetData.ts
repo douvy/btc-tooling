@@ -3,6 +3,19 @@ import { Tweet } from "@/types";
 export const featuredTweets: Tweet[] = [
   {
     id: "1",
+    username: "Anthony Scaramucci",
+    handle: "Scaramucci",
+    profileImage: "scaramucci.jpg",
+    text: "Once you truly understand Bitcoin, it becomes nearly impossible to return to the person you were before. You don’t change Bitcoin. Bitcoin changes you.\n\nIt’s been said.   Can’t be said enough.",
+    time: "12:33 AM · DEC 12, 2026",
+    link: "https://x.com/Scaramucci/status/2131623392021471406?s=20",
+    comments: 593,
+    retweets: 276,
+    likes: 3173,
+    views: 201148,
+  },
+  {
+    id: "2",
     username: "Pigeon",
     handle: "level941",
     profileImage: "pigeon.jpg",
@@ -15,7 +28,7 @@ export const featuredTweets: Tweet[] = [
     views: 17806,
   },
   {
-    id: "2",
+    id: "3",
     username: "Michael Saylor",
     handle: "saylor",
     profileImage: "saylor.jpg",
@@ -29,7 +42,7 @@ export const featuredTweets: Tweet[] = [
     views: 574211,
   },
   {
-    id: "3",
+    id: "4",
     username: "Flood",
     handle: "ThinkingUSD",
     profileImage: "flood.jpg",
@@ -40,19 +53,5 @@ export const featuredTweets: Tweet[] = [
     retweets: 40,
     likes: 1493,
     views: 48169,
-  },
-  {
-    id: "4",
-    username: "Ansem",
-    handle: "blknoiz06",
-    profileImage: "ansem.jpg",
-    text: "black bull mode",
-    time: "7:03 PM · JUL 5, 2026",
-    image: "ansem-post.jpg",
-    link: "https://x.com/blknoiz06/status/2073905527046742308?s=20",
-    comments: 984,
-    retweets: 478,
-    likes: 2900,
-    views: 175000,
   },
 ];
