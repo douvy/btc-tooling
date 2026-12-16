@@ -116,20 +116,20 @@ export default function Home() {
             </div>
           </div>
           
-          <aside className="lg:w-[520px] block lg:border-l border-divider" role="complementary">
+          <aside className="lg:w-[400px] xl:w-[440px] block lg:border-l border-divider" role="complementary">
             <div className="h-full overflow-y-auto px-6 pt-6 pb-[60px] md:px-8 md:pt-6 md:pb-8">
+              <ErrorBoundary>
+                <TwitterFeed tweets={featuredTweets} />
+              </ErrorBoundary>
+
+              <div className="mx-[-1.5rem] md:mx-[-2rem] border-b border-divider my-6"></div>
+
               <ErrorBoundary>
                 <BTCAnalysis />
               </ErrorBoundary>
               
-              <div className="mx-[-1.5rem] md:mx-[-2rem] border-b border-divider mb-12 mt-12 sm:mt-8 sm:mb-0"></div>
-              
-              <ErrorBoundary>
-                <TwitterFeed tweets={featuredTweets} />
-              </ErrorBoundary>
-              
               {/* Mobile-only Halving Countdown - appears after tweets */}
-              <div className="md:hidden mt-4">
+              <div className="md:hidden mt-6">
                 {/* Full-width divider to match other section dividers */}
                 <div className="mx-[-1.5rem] md:mx-[-2rem] border-t border-divider mb-6"></div>
                 <ErrorBoundary>
